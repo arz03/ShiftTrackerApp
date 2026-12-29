@@ -121,6 +121,7 @@ public class MainActivity extends Screen {
             }).setNegativeButton("Cancel",null).show();styleDialog(d);
     }
     void sync(){
+        Tracking.shiftChanged(this);
         ShiftWidget.updateAll(this);lastMinute=-1;
         if(tab==SHEET)refreshHistory();
         refresh();
@@ -158,7 +159,7 @@ public class MainActivity extends Screen {
             }
             lastMinute=now/60000;lastActive=s.active;wasWorking=working;
         }
-        String geo=GeoMonitorService.isRunning()?GeoActivity.liveStatus(gp,now,false):gp.configured()?"Auto tracking paused · Resume":"Set up auto tracking";
+        String geo=Tracking.active(gp)?GeoActivity.liveStatus(gp,now,false):gp.configured()?"Auto tracking paused · Resume":"Set up auto tracking";
         put(geoStatus,geo);
     }
     void buildSheet(){
@@ -367,6 +368,6 @@ public class MainActivity extends Screen {
                 }).show());
         }).start();
     }
-    @Override public void onResume(){super.onResume();lastMinute=-1;refreshHistory();handler.removeCallbacks(tick);handler.post(tick);ShiftWidget.updateAll(this);}
+    @Override public void onResume(){super.onResume();Tracking.checkOnOpen(this);lastMinute=-1;refreshHistory();handler.removeCallbacks(tick);handler.post(tick);ShiftWidget.updateAll(this);}
     @Override public void onPause(){handler.removeCallbacks(tick);super.onPause();}
 }

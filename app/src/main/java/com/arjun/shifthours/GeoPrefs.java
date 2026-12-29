@@ -39,4 +39,40 @@ final class GeoPrefs {
     void event(String message,long time){
         p.edit().putString("lastEvent",message).putLong("lastEventTime",time).commit();
     }
+
+    TrackingPolicy policy(){
+        return new TrackingPolicy(p.getInt("mode",TrackingPolicy.BALANCED),p.getBoolean("schedule",false),
+            p.getInt("days",31),p.getInt("start",480),p.getInt("end",1260),p.getBoolean("motion",false));
+    }
+    void policy(TrackingPolicy t){
+        p.edit().putInt("mode",t.mode).putBoolean("schedule",t.schedule).putInt("days",t.days)
+            .putInt("start",t.start).putInt("end",t.end).putBoolean("motion",t.motion).apply();
+    }
+    String state(){return p.getString("state","off");}
+    void state(String value,String text){
+        p.edit().putString("state",value).putString("status",text).putInt("interval",0).apply();
+    }
+    int generation(){return p.getInt("generation",0);}
+    int invalidate(){
+        int next=generation()+1;
+        p.edit().putInt("generation",next).putLong("since",System.currentTimeMillis())
+            .remove("lastSignal").remove("motionTime").remove("movement").remove("motionOn")
+            .remove("fixTime").remove("interval").apply();
+        return next;
+    }
+    int movement(){
+        long age=android.os.SystemClock.elapsedRealtime()-p.getLong("motionTime",-1);
+        return age<0||age>3_600_000?0:p.getInt("movement",0);
+    }
+    void count(String metric){
+        String today=java.time.LocalDate.now().toString();
+        SharedPreferences.Editor e=p.edit();
+        if(!today.equals(p.getString("countDay",""))){
+            e.putString("countDay",today).putInt("fixes",0).putInt("requests",0).putInt("signals",0);
+        }
+        e.putInt(metric,tally(metric)+1).apply();
+    }
+    int tally(String metric){
+        return java.time.LocalDate.now().toString().equals(p.getString("countDay",""))?p.getInt(metric,0):0;
+    }
 }

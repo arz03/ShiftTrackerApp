@@ -58,6 +58,10 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
       - name: Select JDK 17 and Android SDK 35
         run: bash scripts/android-ci.sh
 

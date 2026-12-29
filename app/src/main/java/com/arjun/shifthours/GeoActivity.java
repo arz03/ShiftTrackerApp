@@ -18,6 +18,10 @@ import java.util.Locale;
 public class GeoActivity extends Screen {
     private static final int LOC_PICK=101, LOC_ENABLE=102, NOTIFY_ENABLE=103, NOTIFY_TEST=104;
     private GeoPrefs prefs;
+    private static final int MOTION_ACCESS=105,BACKGROUND_ACCESS=106;
+    private boolean waitingBackground;
+    private TrackingOptions options;
+    void optionsChanged(){if(options!=null&&start!=null){feedback.setText("");refreshStatus();}}
 
     private TextView monitorStatus,lastTrigger,detail,feedback;
     private EditText coordinates,radius;
@@ -53,7 +57,7 @@ public class GeoActivity extends Screen {
         if(changed())askLeave(go);else go.run();
     }
     private boolean changed(){
-        return !coordinates.getText().toString().trim().equals(editorPoint)||!radius.getText().toString().trim().equals(editorRadius);
+        return (options!=null&&options.changed())||!coordinates.getText().toString().trim().equals(editorPoint)||!radius.getText().toString().trim().equals(editorRadius);
     }
     private void askLeave(Runnable action){
         AlertDialog d=new AlertDialog.Builder(this).setTitle("Discard unsaved changes?")
@@ -63,7 +67,7 @@ public class GeoActivity extends Screen {
     @Override public void onBackPressed(){if(changed())askLeave(this::finish);else finish();}
     private void showInfo(){
         AlertDialog d=new AlertDialog.Builder(this).setTitle("How auto tracking works")
-            .setMessage("Stay clearly inside or outside the area for about a minute to confirm a change. A small exit buffer helps prevent false tap-outs.\n\nYou can still tap in and out manually. Pausing keeps your current shift open.\n\nMonitoring uses a persistent notification and may use extra battery. Resume after a reboot or force stop.")
+            .setMessage("Stay clearly inside or outside the area for about a minute to confirm a change. A small exit buffer helps prevent false tap-outs.\n\nYou can still tap in and out manually. Pausing keeps your current shift open.\n\nBattery Saver waits for a sustained arrival and uses an exit buffer. Balanced verifies crossings for up to two minutes. High Accuracy varies the interval with distance and movement. Automatic times can be delayed. Check your timesheet.\n\nThe counters show app location requests, delivered readings and system fence signals since midnight. Android manages its own location requests.")
             .setPositiveButton("Done",null).show();styleDialog(d);
     }
     private void updatePresets(){
@@ -123,13 +127,14 @@ public class GeoActivity extends Screen {
         };
         radius.addTextChangedListener(editorWatcher);coordinates.addTextChangedListener(editorWatcher);
         add(config,label("Choose a preset or enter 50–5,000 m.",12,MUTED,false),9);
+        options=new TrackingOptions(this,prefs,stats);
         feedback=label("",13,GOLD,true);feedback.setVisibility(View.GONE);
         feedback.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int i,int c,int a){}
             public void onTextChanged(CharSequence s,int i,int c,int n){feedback.setVisibility(s.length()==0?View.GONE:View.VISIBLE);}
             public void afterTextChanged(android.text.Editable s){}
-        });add(config,feedback,12);
-        start=button("Save & start monitoring",MINT,this::saveAndStart);add(config,start,16);
+        });add(body,feedback,12);
+        start=button("Save & start monitoring",MINT,this::saveAndStart);add(body,start,16);
         add(body,label("Notifications & access",19,TEXT,true),22);
         LinearLayout options=card();add(body,options,10);
         notificationStatus=label("",14,MUTED,false);add(options,notificationStatus,0);
@@ -164,22 +169,23 @@ public class GeoActivity extends Screen {
     static String liveStatus(GeoPrefs prefs,long now,boolean separateDistance){
         String status=prefs.status();
         if(status.startsWith("Location is off"))return status;
-        if(!recent(prefs,now)||status.startsWith("Waiting for a fresh GPS")||status.startsWith("Waiting for an accurate"))
+        if("native".equals(prefs.state())&&prefs.fixTime()==0&&status.startsWith("Finding"))
             return "Finding your location. Shifts stay unchanged until it’s confirmed.";
         return separateDistance?status.replaceFirst(" · [0-9]+ m away$",""):status;
     }
     private void refreshStatus(){
-        boolean running=GeoMonitorService.isRunning();
+        boolean running=Tracking.active(prefs);
+        options.describe();
         long now=System.currentTimeMillis();
         boolean starting=prefs.enabled()&&!running&&requestedAt>0&&now-requestedAt<5000;
-        boolean fresh=running&&recent(prefs,now)&&prefs.status().endsWith(" m away");
-        String state=running?"Monitoring active":starting?"Starting…":prefs.enabled()||prefs.configured()?"Monitoring paused":"Monitoring off";
+        boolean fresh=running&&recent(prefs,now);
+        String state=running&&"sleep".equals(prefs.state())?"Scheduled sleep":running&&"registering".equals(prefs.state())?"Connecting…":running?"Monitoring active":starting?"Starting…":prefs.enabled()||prefs.configured()?"Monitoring paused":"Monitoring off";
         put(monitorStatus,state);monitorStatus.setTextColor(running?MINT:MUTED);
         String status;
         if(running){
             status=liveStatus(prefs,now,true);
         }else if(starting)status="Connecting to location services…";
-        else if(prefs.enabled())status="Monitoring was interrupted. Resume to track arrivals and departures.";
+        else if(prefs.enabled())status="error".equals(prefs.state())?prefs.status():"Monitoring was interrupted. Resume to track arrivals and departures.";
         else if(prefs.configured())status="Manual tracking is available. Your saved workplace stays on this phone.";
         else status="Set a workplace to tap in on arrival and tap out on departure.";
         put(detail,status);
@@ -195,11 +201,14 @@ public class GeoActivity extends Screen {
         }
         put(notificationStatus,GeoMonitorService.notificationsAllowed(this)?"Arrival and departure alerts are enabled.":"Allow notifications to receive arrival and departure alerts.");
         if(picker==null){
-            boolean actionable=!running||changed();
+            boolean actionable=!running||changed()||retrySystem();
             if(start.isEnabled()!=actionable){start.setEnabled(actionable);start.setAlpha(actionable?1f:.6f);}
         }
-        put(start,running?(changed()?"Save changes":"Workplace saved"):prefs.configured()&&!changed()?"Resume monitoring":"Save & start monitoring");
+        put(start,running?(changed()?"Save changes":retrySystem()?"Enable system geofencing":"Workplace saved"):prefs.configured()&&!changed()?"Resume monitoring":"Save & start monitoring");
         pause.setVisibility(running||prefs.enabled()?View.VISIBLE:View.GONE);
+    }
+    private boolean retrySystem(){
+        return "native".equals(prefs.state())&&options.mode!=TrackingPolicy.HIGH;
     }
     private void saveAndStart(){
         View focus=getCurrentFocus();
@@ -209,10 +218,7 @@ public class GeoActivity extends Screen {
         }
         cancelPick();showPickMessage("",false);
         try{
-            double[] point=parseCoords();int r=parseRadius();
-            if(GeoMonitorService.isRunning()&&prefs.same(point[0],point[1],r)){feedback.setText("Monitoring is already active with these settings.");return;}
-            if(!prefs.same(point[0],point[1],r)&&GeoMonitorService.isRunning())pauseMonitoring();
-            prefs.configure(point[0],point[1],r);editorPoint=coordinates.getText().toString().trim();editorRadius=radius.getText().toString().trim();feedback.setText("");
+            parseCoords();parseRadius();options.selected();feedback.setText("");
         }catch(IllegalArgumentException ex){feedback.setText(ex.getMessage());return;}
         requestEnable();
     }
@@ -229,17 +235,45 @@ public class GeoActivity extends Screen {
             new AlertDialog.Builder(this).setTitle("Allow geofence notifications").setMessage("Enable Shift Hours notifications and its arrival/departure notification channel so you can receive geofence trigger alerts.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Notification settings",(d,w)->openNotifications()).show();return;
         }
-        requestedAt=System.currentTimeMillis();prefs.setEnabled(true);prefs.status("Starting monitoring…");
-        try{
-            startForegroundService(new Intent(this,GeoMonitorService.class).setAction(GeoMonitorService.ACTION_START));
-            feedback.setText("");Toast.makeText(this,"Workplace saved",Toast.LENGTH_SHORT).show();scroll.smoothScrollTo(0,0);
-        }catch(RuntimeException ex){
-            prefs.setEnabled(false);feedback.setText("Could not start monitoring. Check your location permissions and retry.");
+        if(options.motion.isChecked()&&Tracking.google(this)&&!Tracking.activityAccess(this)){
+            requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},MOTION_ACCESS);
+            return;
         }
+        selectBackend();
+    }
+    private void selectBackend(){
+        if(options.mode!=TrackingPolicy.HIGH&&!Tracking.background(this)&&Tracking.google(this)){
+            AlertDialog d=new AlertDialog.Builder(this).setTitle("Allow background location?")
+                .setMessage("Shift Hours uses your location even when closed to detect arrivals and departures. Choose Location → Allow all the time for system geofences, or use adaptive tracking with an ongoing notification.")
+                .setNegativeButton("Cancel",null)
+                .setNeutralButton("Use adaptive", (dialog,w)->activate())
+                .setPositiveButton(Build.VERSION.SDK_INT==29?"Continue":"Settings",(dialog,w)->{
+                    if(Build.VERSION.SDK_INT==29)requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},BACKGROUND_ACCESS);
+                    else{waitingBackground=true;openAppSettings();}
+                }).show();styleDialog(d);return;
+        }
+        activate();
+    }
+    private void activate(){
+        if(!GeoLocation.precise(this)||!GeoLocation.enabled(this)||!GeoMonitorService.notificationsAllowed(this)){
+            feedback.setText("Check precise location, phone location and notification access, then try again.");return;
+        }
+        try{
+            double[] point=parseCoords();int r=parseRadius();
+            TrackingPolicy policy=options.selected();
+            if(!prefs.same(point[0],point[1],r))prefs.configure(point[0],point[1],r);
+            prefs.policy(policy);
+            editorPoint=coordinates.getText().toString().trim();editorRadius=radius.getText().toString().trim();
+            prefs.setEnabled(true);requestedAt=System.currentTimeMillis();
+            if(policy.mode!=TrackingPolicy.HIGH&&(!Tracking.google(this)||!Tracking.background(this)))
+                Toast.makeText(this,"Using adaptive tracking with an ongoing notification",Toast.LENGTH_LONG).show();
+            Tracking.reconcile(this,true);
+            feedback.setText("");scroll.smoothScrollTo(0,0);
+        }catch(IllegalArgumentException ex){feedback.setText(ex.getMessage());}
         refreshStatus();
     }
     private void pauseMonitoring(){
-        prefs.setEnabled(false);stopService(new Intent(this,GeoMonitorService.class));
+        Tracking.pause(this);
         feedback.setText("");Toast.makeText(this,"Monitoring paused. Shift unchanged.",Toast.LENGTH_SHORT).show();refreshStatus();
     }
     private void testNotification(){
@@ -350,7 +384,15 @@ public class GeoActivity extends Screen {
     }
     @Override public void onRequestPermissionsResult(int req,String[] permissions,int[] results){
         super.onRequestPermissionsResult(req,permissions,results);
-        if(req==LOC_PICK||req==LOC_ENABLE){
+        if(req==MOTION_ACCESS){
+            if(!Tracking.activityAccess(this)){
+                options.motion.setChecked(false);
+                Toast.makeText(this,"Continuing without motion detection",Toast.LENGTH_SHORT).show();
+            }
+            selectBackend();
+        }else if(req==BACKGROUND_ACCESS){
+            activate();
+        }else if(req==LOC_PICK||req==LOC_ENABLE){
             if(GeoLocation.precise(this)){if(req==LOC_PICK)pickLocation(pendingDuration);else requestEnable();}
             else if(req==LOC_PICK){
                 showPickMessage("Allow precise location while using the app, then retry.",false);
@@ -368,6 +410,11 @@ public class GeoActivity extends Screen {
     }
     @Override protected void onResume(){
         super.onResume();handler.removeCallbacks(tick);handler.post(tick);
+        if(waitingBackground){
+            waitingBackground=false;
+            if(Tracking.background(this))activate();
+            else feedback.setText("Background access is off. Save again and choose Use adaptive to continue.");
+        }else Tracking.checkOnOpen(this);
         if(waitingForSettings){
             waitingForSettings=false;
             if(GeoLocation.precise(this)&&GeoLocation.enabled(this))pickLocation(pendingDuration);

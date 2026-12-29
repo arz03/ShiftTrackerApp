@@ -74,6 +74,7 @@ public class ShiftWidget extends AppWidgetProvider {
             for(int id:m.getAppWidgetIds(component(c)))render(c,m,id,s);
             return;
         }else if(!REFRESH.equals(a)&&!Intent.ACTION_BOOT_COMPLETED.equals(a)&&!Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)&&!Intent.ACTION_TIME_CHANGED.equals(a)&&!Intent.ACTION_TIMEZONE_CHANGED.equals(a))return;
+        if(START.equals(a)||STOP.equals(a))Tracking.shiftChanged(c);
         updateAll(c);
     }
 }

@@ -22,6 +22,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
       - name: Select JDK 17 and Android SDK 35
         run: bash scripts/android-ci.sh
       - name: Check hours, reports, geofencing and location settings
