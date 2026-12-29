@@ -41,5 +41,10 @@ public final class ShiftMath {
     }
     public static int progress(long actual,long goal){return (int)Math.min(1000,Math.max(0,actual*1000/goal));}
     public static String duration(long ms){long mins=Math.max(0,ms/60000); return (mins/60)+"h "+String.format(Locale.US,"%02d",mins%60)+"m";}
+    public static String goalLabel(long ms){
+        long minutes=ms/60000;
+        if(minutes<60)return minutes+"m";
+        return minutes%60==0?minutes/60+"h":duration(ms);
+    }
     private ShiftMath(){}
 }

@@ -9,8 +9,9 @@ Track your working hours, see when you can leave and export a PDF timesheet. Man
 ## Get started
 
 1. **Install.** Open the download on your phone and tap **Install**. If Android asks, allow installation from your browser for this download. You can turn that permission off afterwards.
-2. **Start work.** Tap **Tap in** on Today. A 9:00 am start gives you a 6:00 pm target. Tap **Tap out** when you finish to save your actual hours.
-3. **Add the widget.** Tap the widget icon at the top right of Today, or long-press your home screen and choose **Widgets → Shift Hours**.
+2. **Start work.** Tap **Tap in** on Today. With the default 9-hour shift, a 9:00 am start gives you a 6:00 pm target. Tap **Tap out** when you finish to save your actual hours.
+3. **Set your shift length.** Tap **9h** or the timer on Today. Enter hours and minutes, then tap **Save**. This updates your daily goal and target tap-out, even during a shift.
+4. **Choose a widget.** Tap the widget icon on Today to preview **Classic**, **Focus**, **Twin Rings**, **Time Card** and **Compact**. Tap **Add**, or long-press your home screen and choose **Widgets → Shift Hours**.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/arz03/ShiftTrackerApp/main/docs/widget.webp">
@@ -20,7 +21,7 @@ Track your working hours, see when you can leave and export a PDF timesheet. Man
 
 ## Your workweek
 
-- **Today** shows progress toward 9 hours a day and 45 hours a week, Monday through Sunday. Breaks are included unless you tap out and back in.
+- **Today** shows progress toward your daily goal and 45 hours a week, Monday through Sunday. Breaks are included unless you tap out and back in.
 - **Timesheet** lets you add missed shifts, tap a record to correct it and export completed hours as a PDF.
 - **Auto tracking** is optional. Set your workplace and radius, then allow precise location and notifications. Check the recorded times if GPS is weak. You can always tap in and out manually.
 

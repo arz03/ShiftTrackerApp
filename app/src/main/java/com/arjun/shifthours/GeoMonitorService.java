@@ -238,7 +238,7 @@ public class GeoMonitorService extends Service implements LocationListener {
         if(time<=shifts.lastManualAction())message="Geofence triggered. Your recent manual shift action was kept.";
         else if(event.region==GeoFenceEngine.INSIDE){
             if(shifts.active()>0)message="Geofence entered. Shift already active.";
-            else if(shifts.autoStart(time,now))message="Automatically tapped in at "+ShiftWidget.time(c,time)+". Target: "+ShiftWidget.time(c,time+ShiftMath.DAY_GOAL)+".";
+            else if(shifts.autoStart(time,now))message="Automatically tapped in at "+ShiftWidget.time(c,time)+". Target: "+ShiftWidget.time(c,time+shifts.goal())+".";
             else message="Geofence entered, but tap-in conflicts with a saved shift. Check the app.";
         }else{
             if(shifts.active()==0)message="Geofence exited. No active shift.";

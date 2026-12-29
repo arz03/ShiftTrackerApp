@@ -1,0 +1,27 @@
+<LinearLayout android:id="@+id/widget_root" xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/focus_bg" android:paddingHorizontal="15dp" android:paddingVertical="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/status" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/WidgetText" android:text="On shift" android:textColor="#82E7C5" android:textSize="14sp" android:autoSizeMaxTextSize="14sp"/>
+        <TextView android:id="@+id/start_time" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/WidgetText" android:text="In at 09:59" android:textColor="#C0CBD1" android:textSize="13sp" android:autoSizeMaxTextSize="13sp" android:gravity="end|center_vertical"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="3dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="16" android:orientation="vertical" android:gravity="center_vertical">
+            <TextView android:id="@+id/target_caption" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" style="@style/WidgetText" android:text="Target tap out" android:textColor="#C0CBD1" android:textSize="13sp" android:autoSizeMaxTextSize="13sp"/>
+            <TextView android:id="@+id/target_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" style="@style/WidgetText" android:text="18:59" android:textColor="#FAFEFF" android:textSize="43sp" android:autoSizeMaxTextSize="43sp" android:letterSpacing="-0.03"/>
+            <TextView android:id="@+id/remaining" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" style="@style/WidgetText" android:text="2h 13m left" android:textColor="#82E7C5" android:textSize="14sp" android:autoSizeMaxTextSize="14sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/action" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="10" style="@style/WidgetText" android:text="Tap out" android:textColor="#0C211C" android:textSize="15sp" android:autoSizeMaxTextSize="15sp" android:background="@drawable/focus_button" android:layout_marginStart="6dp" android:gravity="center"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="1dp" android:background="#334147" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="0dp">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" style="@style/WidgetText" android:text="Today" android:textColor="#82E7C5" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+            <TextView android:id="@+id/daily_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" style="@style/WidgetText" android:text="6h 47m / 9h" android:textColor="#F5FBFE" android:textSize="16sp" android:autoSizeMaxTextSize="16sp"/>
+            <ProgressBar android:id="@+id/daily_bar" android:layout_width="match_parent" android:layout_height="4dp" style="?android:attr/progressBarStyleHorizontal" android:max="1000" android:progress="754" android:progressDrawable="@drawable/daily_bar"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" style="@style/WidgetText" android:text="This week" android:textColor="#BDC9FF" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+            <TextView android:id="@+id/weekly_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" style="@style/WidgetText" android:text="15h 53m / 45h" android:textColor="#F5FBFE" android:textSize="16sp" android:autoSizeMaxTextSize="16sp"/>
+            <ProgressBar android:id="@+id/weekly_bar" android:layout_width="match_parent" android:layout_height="4dp" style="?android:attr/progressBarStyleHorizontal" android:max="1000" android:progress="353" android:progressDrawable="@drawable/weekly_bar"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

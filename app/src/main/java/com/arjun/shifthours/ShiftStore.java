@@ -6,6 +6,14 @@ import java.time.*;
 public final class ShiftStore {
     private final SharedPreferences prefs;
     public ShiftStore(Context c){prefs=c.getSharedPreferences("shifts",Context.MODE_PRIVATE);}
+    public long goal(){
+        return 60000L*prefs.getInt("goal_minutes",(int)(ShiftMath.DAY_GOAL/60000));
+    }
+    public boolean setGoal(int hours,int minutes){
+        if(hours<0||hours>24||minutes<0||minutes>=60)return false;
+        int total=hours*60+minutes;
+        return total>=1&&total<=1440&&prefs.edit().putInt("goal_minutes",total).commit();
+    }
     public long active(){return prefs.getLong("active",0);}
     public List<ShiftMath.Interval> history(){
         List<ShiftMath.Interval> list=new ArrayList<>();
@@ -88,11 +96,11 @@ public final class ShiftStore {
             for(ShiftMath.Interval shift:list)
                 if(shift.start>=day && shift.start<=now && shift.start>shown)shown=shift.start;
         }
-        return new Snapshot(active,shown,daily,weekly);
+        return new Snapshot(active,shown,daily,weekly,goal());
     }
     public static final class Snapshot {
-        public final long active,start,daily,weekly;
-        Snapshot(long active,long start,long daily,long weekly){this.active=active;this.start=start;this.daily=daily;this.weekly=weekly;}
-        public long target(){return start>0?start+ShiftMath.DAY_GOAL:0;}
+        public final long active,start,daily,weekly,goal;
+        Snapshot(long active,long start,long daily,long weekly,long goal){this.goal=goal;this.active=active;this.start=start;this.daily=daily;this.weekly=weekly;}
+        public long target(){return start>0?start+goal:0;}
     }
 }

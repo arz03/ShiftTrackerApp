@@ -1,0 +1,23 @@
+<LinearLayout android:id="@+id/widget_root" xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/twin_rings_bg" android:paddingHorizontal="14dp" android:paddingVertical="9dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="16" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/open_app" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/WidgetText" android:text="SHIFT HOURS" android:textColor="#514B6C" android:textSize="12sp" android:autoSizeMaxTextSize="12sp" android:letterSpacing="0.09"/>
+        <TextView android:id="@+id/status" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/WidgetText" android:text="On shift" android:textColor="#17695F" android:textSize="13sp" android:autoSizeMaxTextSize="13sp" android:gravity="end|center_vertical"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="80" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="2dp">
+        <ImageView android:id="@+id/rings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="10" android:scaleType="fitCenter" android:src="@drawable/ring_preview" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="14" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="10dp">
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" style="@style/WidgetText" android:text="Today" android:textColor="#6748B7" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+            <TextView android:id="@+id/daily_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" style="@style/WidgetText" android:text="6h 47m / 9h" android:textColor="#25233A" android:textSize="17sp" android:autoSizeMaxTextSize="17sp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" style="@style/WidgetText" android:text="This week" android:textColor="#146C65" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+            <TextView android:id="@+id/weekly_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" style="@style/WidgetText" android:text="15h 53m / 45h" android:textColor="#25233A" android:textSize="17sp" android:autoSizeMaxTextSize="17sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="1dp" android:background="#D5CEE9" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="44" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="16" android:orientation="vertical" android:gravity="center_vertical">
+            <TextView android:id="@+id/range" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" style="@style/WidgetText" android:text="09:59 → 18:59" android:textColor="#25233A" android:textSize="16sp" android:autoSizeMaxTextSize="16sp"/>
+            <TextView android:id="@+id/remaining" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" style="@style/WidgetText" android:text="2h 13m left" android:textColor="#514B6C" android:textSize="13sp" android:autoSizeMaxTextSize="13sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/action" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="10" style="@style/WidgetText" android:text="Tap out" android:textColor="#FFFFFF" android:textSize="15sp" android:autoSizeMaxTextSize="15sp" android:background="@drawable/twin_rings_button" android:layout_marginStart="6dp" android:gravity="center"/>
+    </LinearLayout>
+</LinearLayout>

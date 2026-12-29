@@ -1,6 +1,5 @@
 package com.arjun.shifthours;
 import android.app.*;
-import android.appwidget.*;
 import android.content.*;
 import android.net.Uri;
 import java.io.*;
@@ -23,6 +22,7 @@ public class MainActivity extends Screen {
     Handler handler=new Handler(Looper.getMainLooper());
     Runnable tick=new Runnable(){public void run(){refresh();handler.postDelayed(this,1000);}};
     DailyDial dial;
+    Button goalButton;
     TextView tapIn,target,remaining,week,geoStatus,targetLabel;
     android.graphics.drawable.ClipDrawable weeklyProgress;
     View[] weekFill=new View[7];
@@ -57,8 +57,19 @@ public class MainActivity extends Screen {
         body.removeAllViews();selectTab(dest);visibleDay=LocalDate.now();scroll.scrollTo(0,0);
         lastActive=-1;lastMinute=-1;
         if(dest==SHEET){historyLimit=20;buildSheet();return;}
-        titleRow("Shift Hours",visibleDay.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")),icon(R.drawable.i_widget,"Add home screen widget",this::pin));
-        dial=new DailyDial(this);
+        LinearLayout tools=row();
+        goalButton=button(ShiftMath.goalLabel(store.goal()),LAV,this::editGoal);
+        goalButton.setTextSize(14);goalButton.setTextColor(MINT);
+        goalButton.setBackground(surface(TINT,15));
+        goalButton.setCompoundDrawablesRelative(null,null,glyph(R.drawable.i_edit,MINT,14),null);
+        goalButton.setCompoundDrawablePadding(dp(5));
+        goalButton.setTooltipText("Change shift length");
+        tools.addView(goalButton);
+        LinearLayout.LayoutParams widgetIcon=new LinearLayout.LayoutParams(dp(48),dp(48));
+        widgetIcon.setMarginStart(dp(8));
+        tools.addView(icon(R.drawable.i_widget,"Choose a home screen widget",()->WidgetGallery.show(this)),widgetIcon);
+        titleRow("Shift Hours",visibleDay.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")),tools);
+        dial=new DailyDial(this);dial.setOnClickListener(v->editGoal());
         int screen=getResources().getConfiguration().screenHeightDp;
         LinearLayout.LayoutParams dialParams=new LinearLayout.LayoutParams(-1,dp(screen<700?202:screen<800?230:252));
         dialParams.topMargin=dp(14);body.addView(dial,dialParams);
@@ -135,15 +146,17 @@ public class MainActivity extends Screen {
         }
         ShiftStore.Snapshot s=store.snapshot(now);
         boolean working=s.active>0,changed=s.active!=lastActive;
-        dial.update(s.daily,working);
+        dial.update(s.daily,working,s.goal);
         if(changed||lastMinute!=now/60000){
+            put(goalButton,ShiftMath.goalLabel(s.goal));
+            goalButton.setContentDescription("Shift length "+ShiftMath.goalLabel(s.goal)+". Change shift length");
             put(tapIn,ShiftWidget.time(this,s.start));
             String targetValue=ShiftWidget.time(this,s.target());
             if(s.start>0&&!local(s.start).toLocalDate().equals(local(s.target()).toLocalDate()))targetValue+=" +1";
             put(targetLabel,!working&&s.start>0?"Last target":"Target tap out");put(target,targetValue);
             String note;
             if(working)note=now>=s.target()?"Target reached · "+ShiftMath.duration(now-s.target())+" over":ShiftMath.duration(s.target()-now+59999)+" until target";
-            else note=s.daily>0?(s.daily>=ShiftMath.DAY_GOAL?"Daily goal reached":ShiftMath.duration(ShiftMath.DAY_GOAL-s.daily+59999)+" left today"):"";
+            else note=s.daily>0?(s.daily>=s.goal?"Daily goal reached":ShiftMath.duration(s.goal-s.daily+59999)+" left today"):"";
             remaining.setVisibility(note.isEmpty()?View.GONE:View.VISIBLE);put(remaining,note);
             put(action,working?"Tap out":"Tap in");more.setVisibility(working?View.VISIBLE:View.GONE);
             put(week,ShiftMath.duration(s.weekly)+" / 45h");
@@ -155,7 +168,7 @@ public class MainActivity extends Screen {
                 put(weekValues[i],value);
                 weekValues[i].setContentDescription(java.time.DayOfWeek.of(i+1).getDisplayName(java.time.format.TextStyle.FULL,Locale.getDefault())+" "+ShiftMath.duration(days[i]));
                 ViewGroup.LayoutParams p=weekFill[i].getLayoutParams();
-                p.height=days[i]==0?0:Math.max(dp(3),Math.round(dp(46)*Math.min(1,days[i]/(float)ShiftMath.DAY_GOAL)));weekFill[i].setLayoutParams(p);
+                p.height=days[i]==0?0:Math.max(dp(3),Math.round(dp(46)*Math.min(1,days[i]/(float)s.goal)));weekFill[i].setLayoutParams(p);
             }
             lastMinute=now/60000;lastActive=s.active;wasWorking=working;
         }
@@ -231,13 +244,43 @@ public class MainActivity extends Screen {
         }
         if(size>historyLimit)add(history,button("Show older shifts",LAV,()->{historyLimit+=20;refreshHistory();}),14);
     }
-    void pin(){
-        AppWidgetManager manager=AppWidgetManager.getInstance(this);
-        if(manager.isRequestPinAppWidgetSupported()){
-            boolean requested=manager.requestPinAppWidget(ShiftWidget.component(this),null,null);
-            if(requested)return;
+    void editGoal(){
+        LinearLayout content=dialogBody();
+        add(content,label("Sets your daily goal and the time from tap-in to target tap-out. Changes apply to an active shift too. The weekly goal stays at 45 hours.",14,MUTED,false),0);
+        LinearLayout fields=row();add(content,fields,16);
+        EditText[] values=new EditText[2];
+        for(int i=0;i<2;i++){
+            String title=i==0?"Hours":"Minutes";
+            LinearLayout column=col();flex(fields,column,1,i==0?0:12);
+            add(column,label(title,13,MUTED,true),0);
+            EditText field=new EditText(this);values[i]=field;
+            field.setTag(i==0?"hours":"minutes");field.setContentDescription(title);
+            field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2)});
+            field.setTextColor(TEXT);field.setBackground(bg(INPUT,12));
+            field.setTextSize(23);field.setGravity(Gravity.CENTER);field.setMinHeight(dp(54));
+            field.setSelectAllOnFocus(true);
+            field.setText(String.format(Locale.US,"%02d",i==0?store.goal()/ShiftMath.HOUR:store.goal()/60000%60));
+            add(column,field,6);
         }
-        new AlertDialog.Builder(this).setTitle("Add widget manually").setMessage("Long-press a blank area of your home screen, choose Widgets, then drag Shift Hours onto the home screen.").setPositiveButton("OK",null).show();
+        TextView error=label("",13,GOLD,false);error.setVisibility(View.GONE);
+        add(content,error,10);
+        Button reset=link("Restore 9 hours",()->{values[0].setText("09");values[1].setText("00");error.setVisibility(View.GONE);});
+        add(content,reset,6);
+        ScrollView pane=new ScrollView(this);pane.addView(content);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Shift length").setView(pane)
+            .setNegativeButton("Cancel",null).setPositiveButton("Save",null).show();
+        styleDialog(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            try{
+                int h=Integer.parseInt(values[0].getText().toString()),m=Integer.parseInt(values[1].getText().toString());
+                if(store.setGoal(h,m)){
+                    dialog.dismiss();sync();message("Shift length saved · "+ShiftMath.goalLabel(store.goal()));return;
+                }
+            }catch(NumberFormatException ignored){}
+            error.setText("Enter 1 minute to 24 hours, with minutes between 00 and 59.");
+            error.setVisibility(View.VISIBLE);
+        });
     }
     void confirm(String title,String message,Runnable action){new AlertDialog.Builder(this).setTitle(title).setMessage(message).setNegativeButton("Cancel",null).setPositiveButton("Confirm",(d,w)->{action.run();sync();}).show();}
     private void message(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
@@ -289,7 +332,7 @@ public class MainActivity extends Screen {
                 if(time!=null)time.setText(values[i].toLocalTime().format(TIME_FORMAT));
             }
             long a=millis(values[0]),b=active?System.currentTimeMillis():millis(values[1]);
-            estimate.setText(active?"Target tap out: "+ShiftWidget.time(this,a+ShiftMath.DAY_GOAL):b<=a?"Tap-out must be after tap-in.":"Duration: "+ShiftMath.duration(b-a));
+            estimate.setText(active?"Target tap out: "+ShiftWidget.time(this,a+store.goal()):b<=a?"Tap-out must be after tap-in.":"Duration: "+ShiftMath.duration(b-a));
             error.setText("");
         };
         dateTimeRow(box,"Tap in",values,0,update);

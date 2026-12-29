@@ -1,0 +1,23 @@
+<LinearLayout android:id="@+id/widget_root" xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/compact_bg" android:paddingHorizontal="11dp" android:paddingVertical="6dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="10" android:orientation="vertical" android:gravity="center_vertical">
+            <TextView android:id="@+id/target_caption" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" style="@style/WidgetText" android:text="TAP OUT AT" android:textColor="#C2CDE4" android:textSize="11sp" android:autoSizeMaxTextSize="11sp" android:letterSpacing="0.05"/>
+            <TextView android:id="@+id/target_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="7" style="@style/WidgetText" android:text="18:59" android:textColor="#FFFFFF" android:textSize="25sp" android:autoSizeMaxTextSize="25sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="10" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="4dp">
+            <TextView android:id="@+id/remaining" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" style="@style/WidgetText" android:text="2h 13m left" android:textColor="#FFFFFF" android:textSize="14sp" android:autoSizeMaxTextSize="14sp"/>
+            <TextView android:id="@+id/start_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" style="@style/WidgetText" android:text="In at 09:59" android:textColor="#C2CDE4" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/action" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="9" style="@style/WidgetText" android:text="Tap out" android:textColor="#101C32" android:textSize="15sp" android:autoSizeMaxTextSize="15sp" android:background="@drawable/compact_button" android:layout_marginStart="6dp" android:gravity="center"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="0dp">
+            <ProgressBar android:id="@+id/daily_bar" android:layout_width="match_parent" android:layout_height="4dp" style="?android:attr/progressBarStyleHorizontal" android:max="1000" android:progress="754" android:progressDrawable="@drawable/daily_bar"/>
+            <TextView android:id="@+id/daily_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" style="@style/WidgetText" android:text="Today  6h 47m / 9h" android:textColor="#82E7C5" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:layout_marginStart="12dp">
+            <ProgressBar android:id="@+id/weekly_bar" android:layout_width="match_parent" android:layout_height="4dp" style="?android:attr/progressBarStyleHorizontal" android:max="1000" android:progress="353" android:progressDrawable="@drawable/weekly_bar"/>
+            <TextView android:id="@+id/weekly_label" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" style="@style/WidgetText" android:text="Week  15h 53m / 45h" android:textColor="#BDC9FF" android:textSize="12sp" android:autoSizeMaxTextSize="12sp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

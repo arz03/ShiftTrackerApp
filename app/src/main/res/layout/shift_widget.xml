@@ -10,11 +10,11 @@
     <LinearLayout android:orientation="horizontal" android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
             <TextView android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/start_caption" android:text="Tap in" android:textSize="11sp" android:textColor="#B7C5D9"/>
-            <TextView android:includeFontPadding="false" android:id="@+id/start_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#F8FAFC" android:maxLines="1"/>
+            <TextView android:includeFontPadding="false" android:id="@+id/start_time" android:layout_width="match_parent" android:autoSizeTextType="uniform" android:autoSizeMaxTextSize="32sp" android:autoSizeMinTextSize="11sp" android:autoSizeStepGranularity="1sp" android:layout_height="26sp" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#F8FAFC" android:maxLines="1"/>
         </LinearLayout>
         <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
             <TextView android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/target_caption" android:text="Target tap out" android:textSize="11sp" android:textColor="#B7C5D9"/>
-            <TextView android:includeFontPadding="false" android:id="@+id/target_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#6EE7B7" android:maxLines="1"/>
+            <TextView android:includeFontPadding="false" android:id="@+id/target_time" android:layout_width="match_parent" android:autoSizeTextType="uniform" android:autoSizeMaxTextSize="32sp" android:autoSizeMinTextSize="11sp" android:autoSizeStepGranularity="1sp" android:layout_height="26sp" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#6EE7B7" android:maxLines="1"/>
         </LinearLayout>
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
