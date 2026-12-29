@@ -1,0 +1,91 @@
+name: Publish signed APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/src/main/AndroidManifest.xml
+      - app/build.gradle
+      - bootstrap/ShiftHours.apk
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-android
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'arz03/ShiftTrackerApp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Read app version
+        run: python3 scripts/version.py >> "$GITHUB_ENV"
+
+      - name: Check for an existing release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION_NAME" >/dev/null 2>&1; then
+            echo "v$VERSION_NAME already exists. Existing downloads will stay unchanged."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Select JDK 17 and Android SDK 35
+        if: steps.plan.outputs.publish == 'true'
+        run: bash scripts/android-ci.sh
+
+      - name: Test and build
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          bash tests/run.sh
+          bash build-apk.sh --unsigned
+
+      - name: Verify the original locally signed 1.5 build
+        if: steps.plan.outputs.publish == 'true' && env.VERSION_NAME == '1.5'
+        run: |
+          echo "6448e60f02ad128cd2deb7b6eee0a193aad05204b41162148ba5e2ec35222f5e  bootstrap/ShiftHours.apk" | sha256sum --check
+          cp bootstrap/ShiftHours.apk build/ShiftHours.apk
+
+      - name: Sign in a temporary directory
+        if: steps.plan.outputs.publish == 'true' && env.VERSION_NAME != '1.5'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Add ANDROID_KEYSTORE_BASE64 in Actions secrets}"
+          : "${SIGNING_PASSWORD:?Add ANDROID_KEYSTORE_PASSWORD in Actions secrets}"
+          umask 077
+          export SIGNING_KEYSTORE="$RUNNER_TEMP/shift-hours.jks"
+          trap 'rm -f "$SIGNING_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SIGNING_KEYSTORE"
+          unset KEYSTORE_BASE64
+          bash scripts/sign-apk.sh
+
+      - name: Verify signature, package, version and alignment
+        if: steps.plan.outputs.publish == 'true'
+        run: bash scripts/verify-release.sh
+
+      - name: Publish APK and SHA-256 checksum
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION_NAME" build/ShiftHours.apk build/ShiftHours.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Shift Hours $VERSION_NAME" --latest \
+            --notes-file docs/release-notes.md
+          gh release view "v$VERSION_NAME" --json url,assets,isDraft,isPrerelease \
+            --jq '.url, (.assets[] | [.name, .size, .url] | @tsv)'

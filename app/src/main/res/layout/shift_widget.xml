@@ -1,0 +1,38 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+    <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:includeFontPadding="false" android:id="@+id/open_app" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="SHIFT HOURS" android:textStyle="bold" android:textSize="12sp" android:letterSpacing=".08" android:textColor="#B7C5D9"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="READY" android:textColor="#6EE7B7" android:textSize="11sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
+    <LinearLayout android:orientation="horizontal" android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/start_caption" android:text="Tap in" android:textSize="11sp" android:textColor="#B7C5D9"/>
+            <TextView android:includeFontPadding="false" android:id="@+id/start_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#F8FAFC" android:maxLines="1"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/target_caption" android:text="Target tap out" android:textSize="11sp" android:textColor="#B7C5D9"/>
+            <TextView android:includeFontPadding="false" android:id="@+id/target_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="22sp" android:textStyle="bold" android:textColor="#6EE7B7" android:maxLines="1"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:includeFontPadding="false" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:id="@+id/daily_caption" android:text="Today" android:textColor="#F8FAFC" android:textSize="12sp"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/daily_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0h 00m / 9h" android:textColor="#F8FAFC" android:textSize="12sp"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/daily_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp" android:max="1000" android:progress="0" android:progressDrawable="@drawable/daily_bar"/>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:includeFontPadding="false" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:id="@+id/weekly_caption" android:text="This week" android:textColor="#F8FAFC" android:textSize="12sp"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/weekly_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0h 00m / 45h" android:textColor="#F8FAFC" android:textSize="12sp"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/weekly_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="3dp" android:max="1000" android:progress="0" android:progressDrawable="@drawable/weekly_bar"/>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="32dp" android:layout_marginTop="5dp" android:gravity="center_vertical">
+        <TextView android:includeFontPadding="false" android:id="@+id/action" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/button_bg" android:text="TAP IN" android:textSize="13sp" android:textStyle="bold" android:textColor="#101827"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/action_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/end_bg" android:text="TAP OUT" android:textSize="13sp" android:textStyle="bold" android:textColor="#101827" android:visibility="gone"/>
+        <TextView android:includeFontPadding="false" android:id="@+id/refresh" android:layout_width="42dp" android:layout_height="match_parent" android:layout_marginLeft="7dp" android:gravity="center" android:text="↻" android:contentDescription="Refresh progress" android:textSize="25sp" android:textColor="#B7C5D9"/>
+    </LinearLayout>
+</LinearLayout>
