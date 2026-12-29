@@ -12,6 +12,12 @@ Track your working hours, see when you can leave and export a PDF timesheet. Wor
 2. **Start work.** Tap **Tap in** on Today. A 9:00 am start gives you a 6:00 pm target. Tap **Tap out** when you finish to save your actual hours.
 3. **Add the widget.** Tap the widget icon at the top right of Today, or long-press your home screen and choose **Widgets → Shift Hours**.
 
+<p align="center">
+  <a href="https://raw.githubusercontent.com/arz03/ShiftTrackerApp/main/docs/widget.webp">
+    <img src="docs/widget.webp" width="560" alt="Shift Hours home screen widget showing a 09:59 start, an 18:59 target tap-out, daily and weekly progress bars, and the Tap out button">
+  </a>
+</p>
+
 ## Your workweek
 
 - **Today** shows progress toward 9 hours a day and 45 hours a week, Monday through Sunday. Breaks are included unless you tap out and back in.
