@@ -21,3 +21,24 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.14.1'
     implementation 'com.google.android.gms:play-services-location:21.3.0'
 }
+
+// Resolve runtime and compile SDKs through Gradle. The test JVM never fetches its own jars.
+configurations {
+    androidTestRuntime34 { transitive = false }
+    androidTestRuntime35 { transitive = false }
+}
+dependencies {
+    androidTestRuntime34 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'
+    androidTestRuntime35 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7'
+}
+def sdkDirectory = layout.buildDirectory.dir('robolectric-sdks')
+def prepareTestSdks = tasks.register('prepareTestSdks', Sync) {
+    from configurations.androidTestRuntime34, configurations.androidTestRuntime35
+    into sdkDirectory
+}
+tasks.withType(Test).configureEach {
+    dependsOn prepareTestSdks
+    systemProperty 'robolectric.dependency.dir', sdkDirectory.get().asFile.absolutePath
+    systemProperty 'robolectric.offline', 'true'
+    testLogging { exceptionFormat = 'full' }
+}
