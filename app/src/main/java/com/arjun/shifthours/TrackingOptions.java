@@ -37,7 +37,7 @@ final class TrackingOptions {
         hint=h.label("",14,MUTED,false);h.add(card,hint,12);
         h.divider(card,16);
         motion=toggle("Motion detection",initial.motion);h.add(card,motion,4);
-        h.add(card,h.label("Optional physical activity access helps adaptive tracking slow down when still and respond faster when you move.",13,MUTED,false),0);
+        h.add(card,h.label("High Accuracy and adaptive fallback can use physical activity to check less often while still and speed up when you move.",13,MUTED,false),0);
         h.divider(card,16);
         schedule=toggle("Work schedule",initial.schedule);h.add(card,schedule,4);
         h.add(card,h.label("Only monitor on selected days and times. An open shift always keeps tracking awake.",13,MUTED,false),0);
@@ -103,7 +103,7 @@ final class TrackingOptions {
         else if("sleep".equals(prefs.state()))method="Scheduled sleep";
         else method=TrackingPolicy.MODES[prefs.policy().mode];
         if(seconds>0)method+=" · "+(seconds%60==0?seconds/60+" min":seconds+" s")+" interval";
-        if(prefs.policy().motion&&prefs.enabled()&&!"sleep".equals(prefs.state())){
+        if(prefs.policy().motion&&prefs.enabled()&&"native".equals(prefs.state())){
             method+="\nMotion · "+(prefs.p.getBoolean("motionOn",false)&&Tracking.activityAccess(host)?
                     TrackingPolicy.MOTIONS[prefs.movement()]:"Unavailable");
         }

@@ -143,12 +143,20 @@ public class GeoMonitorService extends Service implements LocationListener {
         running=false;
         if(current()){
             if(verify==0)prefs.state("error","Unable to start location checks. Resume in Auto tracking.");
-            else prefs.status("Unable to verify your location. Check your shift.");
+            else uncertain(this,prefs,"Unable to verify your location. Check your shift.");
         }
         stopSelf();
     }
+    static void uncertain(Context c,GeoPrefs prefs,String reason){
+        prefs.status(reason);
+        long now=System.currentTimeMillis();
+        long last=prefs.p.getLong("lastWarning",0);
+        if(now-last<300_000)return;
+        prefs.p.edit().putLong("lastWarning",now).apply();
+        eventNotification(c,prefs,"Workplace crossing unconfirmed",reason,now);
+    }
     private void finishBurst(String reason){
-        if(current()&&reason!=null)prefs.status(reason);
+        if(current()&&reason!=null)uncertain(this,prefs,reason);
         running=false;handler.removeCallbacksAndMessages(null);
         stopSelf();
     }
@@ -173,7 +181,9 @@ public class GeoMonitorService extends Service implements LocationListener {
             motion,justMoved,prefs.policy().quiet(java.time.ZonedDateTime.now()));
         if(verify==0&&weakSince!=0&&now-weakSince>120000)seconds=Math.max(120,seconds);
         if(interval!=seconds){
-            if(!GeoLocation.subscribe(location,this,seconds)){failed();return;}
+            try{
+                if(!GeoLocation.subscribe(location,this,seconds)){failed();return;}
+            }catch(SecurityException denied){failed();return;}
             prefs.count("requests");interval=seconds;
             prefs.p.edit().putInt("interval",seconds).apply();
         }

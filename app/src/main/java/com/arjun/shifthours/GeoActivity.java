@@ -18,8 +18,8 @@ import java.util.Locale;
 public class GeoActivity extends Screen {
     private static final int LOC_PICK=101, LOC_ENABLE=102, NOTIFY_ENABLE=103, NOTIFY_TEST=104;
     private GeoPrefs prefs;
-    private static final int MOTION_ACCESS=105,BACKGROUND_ACCESS=106;
-    private boolean waitingBackground;
+    private static final int MOTION_ACCESS=105,BACKGROUND_ACCESS=106,MOTION_FALLBACK=107;
+    private boolean waitingBackground,playAvailable;
     private TrackingOptions options;
     void optionsChanged(){if(options!=null&&start!=null){feedback.setText("");refreshStatus();}}
 
@@ -79,7 +79,7 @@ public class GeoActivity extends Screen {
         }
     }
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);prefs=new GeoPrefs(this);manager=GeoLocation.manager(this);GeoMonitorService.channels(this);
+        super.onCreate(state);playAvailable=Tracking.google(this);prefs=new GeoPrefs(this);manager=GeoLocation.manager(this);GeoMonitorService.channels(this);
         shell(GEO);
         titleRow("Auto tracking",null,icon(R.drawable.i_info,"How auto tracking works",this::showInfo));
         LinearLayout stats=card();add(body,stats,18);
@@ -208,7 +208,7 @@ public class GeoActivity extends Screen {
         pause.setVisibility(running||prefs.enabled()?View.VISIBLE:View.GONE);
     }
     private boolean retrySystem(){
-        return "native".equals(prefs.state())&&options.mode!=TrackingPolicy.HIGH;
+        return playAvailable&&"native".equals(prefs.state())&&options.mode!=TrackingPolicy.HIGH;
     }
     private void saveAndStart(){
         View focus=getCurrentFocus();
@@ -235,7 +235,8 @@ public class GeoActivity extends Screen {
             new AlertDialog.Builder(this).setTitle("Allow geofence notifications").setMessage("Enable Shift Hours notifications and its arrival/departure notification channel so you can receive geofence trigger alerts.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Notification settings",(d,w)->openNotifications()).show();return;
         }
-        if(options.motion.isChecked()&&Tracking.google(this)&&!Tracking.activityAccess(this)){
+        if(options.motion.isChecked()&&playAvailable&&!Tracking.activityAccess(this)
+                &&options.mode==TrackingPolicy.HIGH){
             requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},MOTION_ACCESS);
             return;
         }
@@ -255,6 +256,10 @@ public class GeoActivity extends Screen {
         activate();
     }
     private void activate(){
+        if(options.motion.isChecked()&&playAvailable&&!Tracking.activityAccess(this)&&!Tracking.background(this)){
+            requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION},MOTION_FALLBACK);
+            return;
+        }
         if(!GeoLocation.precise(this)||!GeoLocation.enabled(this)||!GeoMonitorService.notificationsAllowed(this)){
             feedback.setText("Check precise location, phone location and notification access, then try again.");return;
         }
@@ -384,12 +389,12 @@ public class GeoActivity extends Screen {
     }
     @Override public void onRequestPermissionsResult(int req,String[] permissions,int[] results){
         super.onRequestPermissionsResult(req,permissions,results);
-        if(req==MOTION_ACCESS){
+        if(req==MOTION_ACCESS||req==MOTION_FALLBACK){
             if(!Tracking.activityAccess(this)){
                 options.motion.setChecked(false);
                 Toast.makeText(this,"Continuing without motion detection",Toast.LENGTH_SHORT).show();
             }
-            selectBackend();
+            if(req==MOTION_FALLBACK)activate();else selectBackend();
         }else if(req==BACKGROUND_ACCESS){
             activate();
         }else if(req==LOC_PICK||req==LOC_ENABLE){
@@ -410,6 +415,7 @@ public class GeoActivity extends Screen {
     }
     @Override protected void onResume(){
         super.onResume();handler.removeCallbacks(tick);handler.post(tick);
+        playAvailable=Tracking.google(this);
         if(waitingBackground){
             waitingBackground=false;
             if(Tracking.background(this))activate();

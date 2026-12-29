@@ -89,6 +89,17 @@ public class TrackingTest {
         assertTrue(prefs.lastEvent().contains("departure"));
     }
 
+    @Test public void uncertainCrossingKeepsManualShiftAndAvoidsRepeatedWarnings(){
+        prefs.setEnabled(true);
+        long initial=System.currentTimeMillis()-300000;
+        shifts.start(initial);
+        GeoMonitorService.uncertain(app,prefs,"Check arrival");
+        GeoMonitorService.uncertain(app,prefs,"Repeated reading");
+        assertTrue(prefs.lastEvent().contains("Check arrival"));
+        assertEquals(initial,shifts.active());
+        assertEquals(0,shifts.history().size());
+    }
+
     @Test public void pausedAndStaleCallbacksDoNothing(){
         prefs.setEnabled(true);
         int old=prefs.invalidate();

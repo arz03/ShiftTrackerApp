@@ -1,6 +1,6 @@
 # Shift Hours
 
-Track your working hours, see when you can leave and export a PDF timesheet. Works offline on Android 8.0 and newer. No account required.
+Track your working hours, see when you can leave and export a PDF timesheet. Manual tracking works offline on Android 8.0 and newer. No account required.
 
 **[Download the latest Android app (.apk)](https://github.com/arz03/ShiftTrackerApp/releases/latest/download/ShiftHours.apk)** · [Release notes](https://github.com/arz03/ShiftTrackerApp/releases/latest)
 
@@ -24,9 +24,23 @@ Track your working hours, see when you can leave and export a PDF timesheet. Wor
 - **Timesheet** lets you add missed shifts, tap a record to correct it and export completed hours as a PDF.
 - **Auto tracking** is optional. Set your workplace and radius, then allow precise location and notifications. Check the recorded times if GPS is weak. You can always tap in and out manually.
 
+## Choose a tracking mode
+
+In **Auto tracking**, set your workplace, choose a mode and tap **Save & start monitoring**.
+
+| Mode | How it works |
+| --- | --- |
+| **Balanced** (default) | Checks location briefly after a possible crossing. |
+| **Battery Saver** | Relies on system arrivals and departures. Alerts can take a few minutes. |
+| **High Accuracy** | Adjusts location checks based on distance and movement. Shows an ongoing notification. |
+
+Balanced and Battery Saver use Google Play services. On Android 10 and newer, choose **Location → Allow all the time** for system geofences. If this is unavailable, the app can use adaptive foreground tracking.
+
+**Work schedule** limits monitoring to selected days and hours. Overnight shifts are supported. An active shift keeps tracking awake until you tap out. **Motion detection** is optional and requires physical activity access on Android 10 and newer.
+
 ## Privacy and updates
 
-Shifts and workplace settings stay on your phone. The app has no internet permission. Opening Maps or sharing a PDF sends the selected information to the app you choose.
+Shifts and workplace settings stay on your phone. System geofences and optional motion detection use Google Play services. Shift Hours does not collect a route history. Opening Maps or sharing a PDF sends the selected information to the app you choose.
 
 To update, install the latest APK over your current version. **Uninstalling clears your records.** Resume auto tracking after a restart or update if it shows as paused.
 

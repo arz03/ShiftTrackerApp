@@ -4,7 +4,7 @@ The app uses native Java, Android SDK 35 and a minimum API level of 26. Open the
 
 ## Test and build on Linux
 
-Install JDK 17, Android platform 35, Build Tools 35.0.0 and zip. Set ANDROID_HOME to your SDK location.
+Install JDK 17, Gradle 8.9, Android platform 35 and Build Tools 35.0.0. Gradle resolves Google Play services, AndroidX and test dependencies. Set ANDROID_HOME to your SDK location.
 
 ```bash
 export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
@@ -13,7 +13,7 @@ bash tests/run.sh
 bash build-apk.sh --unsigned
 ```
 
-The output is `build/aligned.apk`. For local signing, set `SIGNING_KEYSTORE`, `SIGNING_ALIAS` and `SIGNING_PASSWORD` outside Git, then run `bash scripts/sign-apk.sh`. Set `SIGNING_KEY_PASSWORD` if it differs from the store password.
+The build runs the Android simulation tests before creating `build/aligned.apk`. For local signing, set `SIGNING_KEYSTORE`, `SIGNING_ALIAS` and `SIGNING_PASSWORD` outside Git, then run `bash scripts/sign-apk.sh`. Set `SIGNING_KEY_PASSWORD` if it differs from the store password.
 
 ## Official releases
 
@@ -39,4 +39,12 @@ The official key alias is `shift-hours`. Never commit a signing key, its Base64 
 2. Push the changes together to `main`. The release workflow runs tests, builds and signs the APK, verifies its certificate and version, then publishes a GitHub Release with a SHA-256 checksum.
 3. Check the [release](https://github.com/arz03/ShiftTrackerApp/releases/latest) and install over the previous version. Test a shift, widget update, PDF export and live location alerts on a device.
 
-The download link always resolves to the latest release asset named `ShiftHours.apk`. Published versions are skipped. Use **Actions → Publish signed APK → Run workflow** on main to retry an unpublished version. Pull requests build without signing secrets.
+The download link always resolves to the latest release asset named `ShiftHours.apk`. Already published versions are rebuilt for certificate comparison and left unchanged. Use **Actions → Publish signed APK → Run workflow** on main to retry an unpublished version. Pull requests build without signing secrets.
+
+## Tracking checks on a phone
+
+1. Install over the last release and confirm your history, workplace, widget and manual controls.
+2. With precise background location and notifications enabled, test Balanced and Battery Saver separately. Check the arrival alert, leave beyond the exit buffer, and compare the departure with your actual time. A first outside reading only establishes a baseline.
+3. In High Accuracy, check the interval display near the boundary, farther away and while stationary. With motion enabled, verify transitions after walking or cycling. Repeat without physical activity permission.
+4. Set a test schedule. Check overnight hours, days off, a shift that runs late, manual tap-out and resumption after reboot. Scheduled alarms and geofence callbacks may be delayed by Android.
+5. Compare battery use in Android Settings over similar workdays. The on-screen counts track subscription changes, readings delivered to the adaptive service and system geofence events. They do not measure energy or include Google's internal location checks.

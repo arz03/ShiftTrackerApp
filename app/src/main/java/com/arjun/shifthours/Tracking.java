@@ -86,11 +86,14 @@ final class Tracking {
         try{c.startForegroundService(intent);}
         catch(RuntimeException denied){
             if(verification==0)p.state("error","Open Auto tracking and tap Resume to restart location monitoring.");
-            else p.status("Android blocked location verification. Check your shift.");
+            else GeoMonitorService.uncertain(c,p,"Android blocked location verification. Check your shift.");
         }
     }
     static void nativeFallback(Context c,GeoPrefs p,boolean user){
-        if(user||background(c)||GeoMonitorService.isRunning())foreground(c,p,0,0);
+        if(user||background(c)||GeoMonitorService.isRunning()){
+            motion(c,p);
+            foreground(c,p,0,0);
+        }
         else p.state("error","Open Auto tracking and tap Resume to restart foreground tracking.");
     }
     // A new generation invalidates callbacks already queued for a previous workplace or schedule.
@@ -116,7 +119,6 @@ final class Tracking {
             }else c.stopService(new Intent(c,GeoMonitorService.class));
             return null;
         }
-        motion(c,p);
         if(!useSystem){nativeFallback(c,p,user);return null;}
         c.stopService(new Intent(c,GeoMonitorService.class));
         int gen=p.generation();
@@ -149,16 +151,25 @@ final class Tracking {
             return task;
         }catch(RuntimeException unavailable){nativeFallback(c,p,user);return null;}
     }
+    private static boolean scheduleChanged(Context c,GeoPrefs p){
+        if(!p.policy().schedule)return false;
+        boolean sleeping="sleep".equals(p.state());
+        return sleeping==awake(c,p);
+    }
     static void shiftChanged(Context c){
         GeoPrefs p=new GeoPrefs(c);
-        if(p.enabled()&&p.policy().schedule&&awake(c,p)=="sleep".equals(p.state()))reconcile(c,false);
+        if(p.enabled()&&scheduleChanged(c,p))reconcile(c,false);
     }
+    private static boolean opened;
     static void checkOnOpen(Context c){
         GeoPrefs p=new GeoPrefs(c);
         if(!p.enabled())return;
+        // A force stop clears system geofences even when the saved preference survives.
+        boolean restore=!opened&&"fenced".equals(p.state())&&!GeoMonitorService.isRunning();
+        opened=true;
         boolean stuck="registering".equals(p.state())&&System.currentTimeMillis()-p.p.getLong("since",0)>30000;
-        if(stuck||("fenced".equals(p.state())&&(!background(c)||!google(c)))||
+        if(restore||stuck||("fenced".equals(p.state())&&(!background(c)||!google(c)))||
             ("native".equals(p.state())&&!GeoMonitorService.isRunning())||
-            (p.policy().schedule&&awake(c,p)=="sleep".equals(p.state())))reconcile(c,true);
+            scheduleChanged(c,p))reconcile(c,true);
     }
 }
