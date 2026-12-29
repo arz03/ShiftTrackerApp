@@ -8,6 +8,12 @@ on:
       - app/build.gradle
       - .github/workflows/release.yml
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Build and check signing against the latest release without publishing
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,13 +35,16 @@ jobs:
       - name: Read app version
         run: python3 scripts/version.py >> "$GITHUB_ENV"
 
-      - name: Check for an existing release
+      - name: Decide whether to publish
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          VERIFY_ONLY: ${{ inputs.verify_only }}
         run: |
           set -euo pipefail
-          if gh release view "v$VERSION_NAME" >/dev/null 2>&1; then
+          if [[ "$VERIFY_ONLY" == "true" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$VERSION_NAME" >/dev/null 2>&1; then
             echo "v$VERSION_NAME already exists. Existing downloads will stay unchanged."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
@@ -50,17 +59,14 @@ jobs:
           fi
 
       - name: Select JDK 17 and Android SDK 35
-        if: steps.plan.outputs.publish == 'true'
         run: bash scripts/android-ci.sh
 
       - name: Test and build
-        if: steps.plan.outputs.publish == 'true'
         run: |
           bash tests/run.sh
           bash build-apk.sh --unsigned
 
       - name: Sign in a temporary directory
-        if: steps.plan.outputs.publish == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -76,8 +82,23 @@ jobs:
           bash scripts/sign-apk.sh
 
       - name: Verify signature, package, version and alignment
-        if: steps.plan.outputs.publish == 'true'
         run: bash scripts/verify-release.sh
+
+      - name: Compare signing certificate with the latest published APK
+        if: steps.plan.outputs.publish == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download --pattern ShiftHours.apk --dir "$RUNNER_TEMP"
+          fingerprint() {
+            "$BUILD_TOOLS/apksigner" verify --print-certs "$1" |
+              sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+          }
+          published=$(fingerprint "$RUNNER_TEMP/ShiftHours.apk")
+          candidate=$(fingerprint build/ShiftHours.apk)
+          [[ -n "$published" && "$candidate" == "$published" ]]
+          echo "Signing certificate matches the latest release. No release was published." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish APK and SHA-256 checksum
         if: steps.plan.outputs.publish == 'true'
