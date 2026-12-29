@@ -1,4 +1,4 @@
-**Download [ShiftHours.apk](https://github.com/arz03/ShiftTrackerApp/releases/latest/download/ShiftHours.apk)** on your Android phone, open it and choose **Install** or **Update**. Requires Android 8.0 or newer. The source archives and checksum are optional for developers.
+**Download ShiftHours.apk from Assets below** on your Android phone, open it and choose **Install** or **Update**. Requires Android 8.0 or newer. The source archives and checksum are optional for developers.
 
 ### Highlights
 

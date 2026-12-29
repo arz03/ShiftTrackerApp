@@ -19,6 +19,15 @@ The output is `build/aligned.apk`. For local signing, set `SIGNING_KEYSTORE`, `S
 
 Only the maintainer needs to configure [Actions secrets](https://github.com/arz03/ShiftTrackerApp/settings/secrets/actions). Keep an offline backup of the original signing keystore. A different key will prevent existing installations from updating.
 
+For the original private 1.5 archive, download the [setup script](../scripts/configure-signing.py) and run it locally with Python 3 and the [GitHub CLI](https://cli.github.com/). The script reads the archive in memory and passes both values to GitHub CLI via standard input. The public GitHub source archive contains no signing material.
+
+```sh
+gh auth login
+python scripts/configure-signing.py /path/to/ShiftHours_Source.zip
+```
+
+Alternatively, set these two repository secrets manually.
+
 | Repository secret | Value |
 | --- | --- |
 | `ANDROID_KEYSTORE_BASE64` | Original keystore, encoded as one line of Base64 |

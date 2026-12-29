@@ -6,7 +6,7 @@ on:
     paths:
       - app/src/main/AndroidManifest.xml
       - app/build.gradle
-      - bootstrap/ShiftHours.apk
+      - .github/workflows/release.yml
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,13 @@ jobs:
             echo "v$VERSION_NAME already exists. Existing downloads will stay unchanged."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+            prior_code=$(gh api "repos/$GITHUB_REPOSITORY/contents/app/src/main/AndroidManifest.xml?ref=$latest" \
+              --jq '.content' | base64 -d | python3 scripts/version.py --code-from-stdin)
+            if (( VERSION_CODE <= prior_code )); then
+              echo "Increase versionCode above $prior_code before publishing." >&2
+              exit 1
+            fi
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -52,14 +59,8 @@ jobs:
           bash tests/run.sh
           bash build-apk.sh --unsigned
 
-      - name: Verify the original locally signed 1.5 build
-        if: steps.plan.outputs.publish == 'true' && env.VERSION_NAME == '1.5'
-        run: |
-          echo "6448e60f02ad128cd2deb7b6eee0a193aad05204b41162148ba5e2ec35222f5e  bootstrap/ShiftHours.apk" | sha256sum --check
-          cp bootstrap/ShiftHours.apk build/ShiftHours.apk
-
       - name: Sign in a temporary directory
-        if: steps.plan.outputs.publish == 'true' && env.VERSION_NAME != '1.5'
+        if: steps.plan.outputs.publish == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -84,6 +85,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "This build is no longer the main branch tip. Re-run from current main." >&2
+            exit 1
+          fi
           gh release create "v$VERSION_NAME" build/ShiftHours.apk build/ShiftHours.apk.sha256 \
             --target "$GITHUB_SHA" --title "Shift Hours $VERSION_NAME" --latest \
             --notes-file docs/release-notes.md
